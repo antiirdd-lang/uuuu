@@ -1,0 +1,30 @@
+name: Build cs2soft
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Compile
+        shell: cmd
+        run: |
+          cl /std:c++20 /EHsc /O2 /DNDEBUG cs2soft.cpp /link user32.lib gdi32.lib /SUBSYSTEM:WINDOWS
+
+      - name: Upload exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: cs2soft
+          path: cs2soft.exe
